@@ -24,6 +24,7 @@ export default function Signup() {
     confirmPassword: '',
     totalBrands: '',
     agencyType: '' as 'shopify_website_developer' | 'cro' | 'marketing_and_ads' | '',
+    hqLocation: '',
   });
   const [loading, setLoading] = useState(false);
   const { signUp } = useAuth();
@@ -58,6 +59,7 @@ export default function Signup() {
       phone: formData.phone,
       total_brands: parseInt(formData.totalBrands) || 0,
       agency_type: formData.agencyType,
+      hq_location: formData.hqLocation || null,
     });
 
     if (error) {
@@ -138,6 +140,17 @@ export default function Signup() {
                 value={formData.totalBrands}
                 onChange={(e) => updateField('totalBrands', e.target.value)}
                 required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="hqLocation">HQ Location</Label>
+              <Input
+                id="hqLocation"
+                type="text"
+                placeholder="Mumbai, India"
+                value={formData.hqLocation}
+                onChange={(e) => updateField('hqLocation', e.target.value)}
               />
             </div>
 

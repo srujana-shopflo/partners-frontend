@@ -10,6 +10,7 @@ interface Partner {
   phone: string;
   total_brands: number;
   agency_type: 'shopify_website_developer' | 'cro' | 'marketing_and_ads';
+  hq_location: string | null;
   created_at: string;
   updated_at: string;
 }
