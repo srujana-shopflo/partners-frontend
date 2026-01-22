@@ -14,6 +14,7 @@ interface Commission {
   date: string;
   due_date: string;
   amount: number;
+  invoiced_value: number;
   status: 'paid' | 'pending' | 'overdue';
   quarter: string;
   year: number;
@@ -73,7 +74,8 @@ export default function Commissions() {
     fetchCommissions();
   }, [partner, selectedQuarter, selectedYear]);
 
-  const totalAmount = commissions.reduce((sum, c) => sum + Number(c.amount), 0);
+  const totalInvoiced = commissions.reduce((sum, c) => sum + Number(c.invoiced_value), 0);
+  const totalCommission = commissions.reduce((sum, c) => sum + Number(c.amount), 0);
   const paidAmount = commissions.filter(c => c.status === 'paid').reduce((sum, c) => sum + Number(c.amount), 0);
   const pendingAmount = commissions.filter(c => c.status === 'pending').reduce((sum, c) => sum + Number(c.amount), 0);
 
@@ -165,13 +167,27 @@ export default function Commissions() {
         </div>
 
         {/* Stats Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
           <Card className="card-elevated">
             <CardContent className="pt-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-muted-foreground">Total Commission</p>
-                  <p className="text-2xl font-bold text-foreground">{formatCurrency(totalAmount)}</p>
+                  <p className="text-sm font-medium text-muted-foreground">Total Invoiced</p>
+                  <p className="text-2xl font-bold text-foreground">{formatCurrency(totalInvoiced)}</p>
+                </div>
+                <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center">
+                  <FileText className="h-6 w-6 text-muted-foreground" />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="card-elevated">
+            <CardContent className="pt-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Commission (10%)</p>
+                  <p className="text-2xl font-bold text-primary">{formatCurrency(totalCommission)}</p>
                 </div>
                 <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center">
                   <IndianRupee className="h-6 w-6 text-primary" />
@@ -235,7 +251,8 @@ export default function Commissions() {
                     <TableHead>MID</TableHead>
                     <TableHead>Date</TableHead>
                     <TableHead>Due Date</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead className="text-right">Invoiced Value</TableHead>
+                    <TableHead className="text-right">Commission (10%)</TableHead>
                     <TableHead>Status</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -247,7 +264,10 @@ export default function Commissions() {
                       <TableCell className="font-mono text-sm">{commission.accounts?.mid || '-'}</TableCell>
                       <TableCell>{format(new Date(commission.date), 'MMM dd, yyyy')}</TableCell>
                       <TableCell>{format(new Date(commission.due_date), 'MMM dd, yyyy')}</TableCell>
-                      <TableCell className="text-right font-medium">
+                      <TableCell className="text-right text-muted-foreground">
+                        {formatCurrency(Number(commission.invoiced_value))}
+                      </TableCell>
+                      <TableCell className="text-right font-medium text-primary">
                         {formatCurrency(Number(commission.amount))}
                       </TableCell>
                       <TableCell>{getStatusBadge(commission.status)}</TableCell>
