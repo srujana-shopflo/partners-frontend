@@ -114,6 +114,7 @@ export type Database = {
           agency_type: Database["public"]["Enums"]["agency_type"]
           created_at: string
           email: string
+          hq_location: string | null
           id: string
           name: string
           phone: string
@@ -125,6 +126,7 @@ export type Database = {
           agency_type: Database["public"]["Enums"]["agency_type"]
           created_at?: string
           email: string
+          hq_location?: string | null
           id?: string
           name: string
           phone: string
@@ -136,6 +138,7 @@ export type Database = {
           agency_type?: Database["public"]["Enums"]["agency_type"]
           created_at?: string
           email?: string
+          hq_location?: string | null
           id?: string
           name?: string
           phone?: string
@@ -144,6 +147,56 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      referrals: {
+        Row: {
+          created_at: string
+          gmv: number
+          id: string
+          no_of_orders: number
+          partner_id: string
+          poc_email: string
+          poc_name: string
+          poc_number: string
+          status: string
+          updated_at: string
+          website_url: string
+        }
+        Insert: {
+          created_at?: string
+          gmv: number
+          id?: string
+          no_of_orders: number
+          partner_id: string
+          poc_email: string
+          poc_name: string
+          poc_number: string
+          status?: string
+          updated_at?: string
+          website_url: string
+        }
+        Update: {
+          created_at?: string
+          gmv?: number
+          id?: string
+          no_of_orders?: number
+          partner_id?: string
+          poc_email?: string
+          poc_name?: string
+          poc_number?: string
+          status?: string
+          updated_at?: string
+          website_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
-import { User, Mail, Phone, Building2, Briefcase, Loader2, Check } from 'lucide-react';
+import { User, Mail, Phone, Building2, Briefcase, Loader2, Check, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 
 const agencyTypes = [
@@ -25,6 +25,7 @@ export default function Profile() {
     phone: partner?.phone || '',
     total_brands: partner?.total_brands?.toString() || '',
     agency_type: partner?.agency_type || '',
+    hq_location: partner?.hq_location || '',
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -40,6 +41,7 @@ export default function Profile() {
         phone: formData.phone,
         total_brands: parseInt(formData.total_brands) || 0,
         agency_type: formData.agency_type as 'shopify_website_developer' | 'cro' | 'marketing_and_ads',
+        hq_location: formData.hq_location || null,
       })
       .eq('id', partner.id);
 
@@ -114,7 +116,12 @@ export default function Profile() {
                 <span className="text-muted-foreground">Brands:</span>
                 <span className="font-medium">{partner.total_brands}</span>
               </div>
-              <div className="flex items-center gap-2 text-sm col-span-2">
+              <div className="flex items-center gap-2 text-sm">
+                <MapPin className="h-4 w-4 text-muted-foreground" />
+                <span className="text-muted-foreground">HQ Location:</span>
+                <span className="font-medium">{partner.hq_location || 'Not set'}</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm">
                 <Check className="h-4 w-4 text-muted-foreground" />
                 <span className="text-muted-foreground">Member since:</span>
                 <span className="font-medium">
@@ -185,6 +192,19 @@ export default function Profile() {
                     value={formData.total_brands}
                     onChange={(e) => updateField('total_brands', e.target.value)}
                     required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="hqLocation" className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4" />
+                    HQ Location
+                  </Label>
+                  <Input
+                    id="hqLocation"
+                    value={formData.hq_location}
+                    onChange={(e) => updateField('hq_location', e.target.value)}
+                    placeholder="Mumbai, India"
                   />
                 </div>
 
