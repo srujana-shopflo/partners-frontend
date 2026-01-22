@@ -61,6 +61,7 @@ export type Database = {
           due_date: string
           id: string
           invoice_number: string
+          invoiced_value: number
           partner_id: string
           quarter: string
           status: Database["public"]["Enums"]["payment_status"]
@@ -74,6 +75,7 @@ export type Database = {
           due_date: string
           id?: string
           invoice_number: string
+          invoiced_value?: number
           partner_id: string
           quarter: string
           status?: Database["public"]["Enums"]["payment_status"]
@@ -87,6 +89,7 @@ export type Database = {
           due_date?: string
           id?: string
           invoice_number?: string
+          invoiced_value?: number
           partner_id?: string
           quarter?: string
           status?: Database["public"]["Enums"]["payment_status"]
