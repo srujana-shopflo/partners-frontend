@@ -11,6 +11,14 @@ interface Partner {
   total_brands: number;
   agency_type: 'shopify_website_developer' | 'cro' | 'marketing_and_ads';
   hq_location: string | null;
+  gst_number: string | null;
+  pan_number: string | null;
+  business_legal_name: string | null;
+  business_address: string | null;
+  bank_account_number: string | null;
+  bank_ifsc_code: string | null;
+  bank_name: string | null;
+  bank_beneficiary_name: string | null;
   created_at: string;
   updated_at: string;
 }
