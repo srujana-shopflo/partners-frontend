@@ -112,6 +112,63 @@ export type Database = {
           },
         ]
       }
+      invoices: {
+        Row: {
+          amount: number
+          commission_id: string | null
+          created_at: string
+          file_url: string | null
+          id: string
+          invoice_number: string
+          notes: string | null
+          partner_id: string
+          status: string
+          type: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          commission_id?: string | null
+          created_at?: string
+          file_url?: string | null
+          id?: string
+          invoice_number: string
+          notes?: string | null
+          partner_id: string
+          status?: string
+          type?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          commission_id?: string | null
+          created_at?: string
+          file_url?: string | null
+          id?: string
+          invoice_number?: string
+          notes?: string | null
+          partner_id?: string
+          status?: string
+          type?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_commission_id_fkey"
+            columns: ["commission_id"]
+            isOneToOne: false
+            referencedRelation: "commissions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_partner_id_fkey"
+            columns: ["partner_id"]
+            isOneToOne: false
+            referencedRelation: "partners"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       partners: {
         Row: {
           agency_type: Database["public"]["Enums"]["agency_type"]
