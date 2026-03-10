@@ -69,6 +69,8 @@ export default function Invoices() {
         .from('invoices')
         .select('*')
         .eq('partner_id', partner.id)
+        .eq('quarter', selectedQuarter)
+        .eq('year', selectedYear)
         .order('created_at', { ascending: false }),
       supabase
         .from('commissions')
@@ -130,6 +132,8 @@ export default function Invoices() {
         type: 'uploaded',
         file_url: urlData.publicUrl,
         notes: formData.notes || null,
+        quarter: selectedQuarter,
+        year: selectedYear,
       });
 
     if (error) {
