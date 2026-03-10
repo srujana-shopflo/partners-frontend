@@ -29,7 +29,7 @@ interface AuthContextType {
   partner: Partner | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, partnerData: Omit<Partner, 'id' | 'user_id' | 'created_at' | 'updated_at'>) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, partnerData: Pick<Partner, 'name' | 'email' | 'phone' | 'total_brands' | 'agency_type'> & { hq_location?: string }) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   refreshPartner: () => Promise<void>;
 }
