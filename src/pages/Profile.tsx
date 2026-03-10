@@ -3,7 +3,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ProfileCard } from '@/components/profile/ProfileCard';
 import { EditProfileForm } from '@/components/profile/EditProfileForm';
 import { BillingDetailsForm } from '@/components/profile/BillingDetailsForm';
-import { InvoiceSection } from '@/components/profile/InvoiceSection';
 
 export default function Profile() {
   const { partner, refreshPartner } = useAuth();
@@ -24,14 +23,13 @@ export default function Profile() {
         <div>
           <h1 className="text-3xl font-bold text-foreground">Profile</h1>
           <p className="text-muted-foreground mt-1">
-            Manage your partner profile, billing details, and invoices
+            Manage your partner profile and billing details
           </p>
         </div>
 
         <ProfileCard partner={partner} />
         <EditProfileForm partner={partner} onSaved={refreshPartner} />
         <BillingDetailsForm partner={partner} onSaved={refreshPartner} />
-        <InvoiceSection />
       </div>
     </DashboardLayout>
   );

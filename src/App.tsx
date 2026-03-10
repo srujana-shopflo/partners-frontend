@@ -12,6 +12,7 @@ import Accounts from "./pages/Accounts";
 import Commissions from "./pages/Commissions";
 import Profile from "./pages/Profile";
 import ReferMerchant from "./pages/ReferMerchant";
+import Invoices from "./pages/Invoices";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -48,6 +49,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <ReferMerchant />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
+              path="/dashboard/invoices" 
+              element={
+                <ProtectedRoute>
+                  <Invoices />
                 </ProtectedRoute>
               } 
             />

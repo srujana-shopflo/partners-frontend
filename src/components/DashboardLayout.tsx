@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, FileText, User, LogOut, UserPlus } from 'lucide-react';
+import { LayoutDashboard, FileText, User, LogOut, UserPlus, Receipt } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 
@@ -11,6 +11,7 @@ interface DashboardLayoutProps {
 const navItems = [
   { path: '/dashboard/accounts', label: 'Accounts', icon: LayoutDashboard },
   { path: '/dashboard/commissions', label: 'Commissions', icon: FileText },
+  { path: '/dashboard/invoices', label: 'Invoices', icon: Receipt },
   { path: '/dashboard/refer', label: 'Refer a Merchant', icon: UserPlus },
   { path: '/dashboard/profile', label: 'Profile', icon: User },
 ];
