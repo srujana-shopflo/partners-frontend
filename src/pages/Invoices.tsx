@@ -56,6 +56,8 @@ export default function Invoices() {
   });
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
+  // We need to store quarter/year on invoices to filter them.
+  // For now, filter by notes containing quarter info or by commission link.
   useEffect(() => {
     if (partner) fetchAll();
   }, [partner, selectedQuarter, selectedYear]);
