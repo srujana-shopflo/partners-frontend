@@ -132,6 +132,8 @@ export default function Invoices() {
         type: 'uploaded',
         file_url: urlData.publicUrl,
         notes: formData.notes || null,
+        quarter: selectedQuarter,
+        year: selectedYear,
       });
 
     if (error) {
