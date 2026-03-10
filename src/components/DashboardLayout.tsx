@@ -11,6 +11,7 @@ interface DashboardLayoutProps {
 const navItems = [
   { path: '/dashboard/accounts', label: 'Accounts', icon: LayoutDashboard },
   { path: '/dashboard/commissions', label: 'Commissions', icon: FileText },
+  { path: '/dashboard/invoices', label: 'Invoices', icon: Receipt },
   { path: '/dashboard/refer', label: 'Refer a Merchant', icon: UserPlus },
   { path: '/dashboard/profile', label: 'Profile', icon: User },
 ];

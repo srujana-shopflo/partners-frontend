@@ -53,6 +53,14 @@ const App = () => (
               } 
             />
             <Route 
+              path="/dashboard/invoices" 
+              element={
+                <ProtectedRoute>
+                  <Invoices />
+                </ProtectedRoute>
+              } 
+            />
+            <Route 
               path="/dashboard/profile" 
               element={
                 <ProtectedRoute>
