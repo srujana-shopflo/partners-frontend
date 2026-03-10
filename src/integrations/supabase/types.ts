@@ -122,9 +122,11 @@ export type Database = {
           invoice_number: string
           notes: string | null
           partner_id: string
+          quarter: string | null
           status: string
           type: string
           updated_at: string
+          year: number | null
         }
         Insert: {
           amount: number
@@ -135,9 +137,11 @@ export type Database = {
           invoice_number: string
           notes?: string | null
           partner_id: string
+          quarter?: string | null
           status?: string
           type?: string
           updated_at?: string
+          year?: number | null
         }
         Update: {
           amount?: number
@@ -148,9 +152,11 @@ export type Database = {
           invoice_number?: string
           notes?: string | null
           partner_id?: string
+          quarter?: string | null
           status?: string
           type?: string
           updated_at?: string
+          year?: number | null
         }
         Relationships: [
           {
