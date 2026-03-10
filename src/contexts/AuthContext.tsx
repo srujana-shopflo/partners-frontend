@@ -11,6 +11,14 @@ interface Partner {
   total_brands: number;
   agency_type: 'shopify_website_developer' | 'cro' | 'marketing_and_ads';
   hq_location: string | null;
+  gst_number: string | null;
+  pan_number: string | null;
+  business_legal_name: string | null;
+  business_address: string | null;
+  bank_account_number: string | null;
+  bank_ifsc_code: string | null;
+  bank_name: string | null;
+  bank_beneficiary_name: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -21,7 +29,7 @@ interface AuthContextType {
   partner: Partner | null;
   loading: boolean;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, partnerData: Omit<Partner, 'id' | 'user_id' | 'created_at' | 'updated_at'>) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, partnerData: Pick<Partner, 'name' | 'email' | 'phone' | 'total_brands' | 'agency_type'> & { hq_location?: string }) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   refreshPartner: () => Promise<void>;
 }
@@ -93,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = async (
     email: string, 
     password: string, 
-    partnerData: Omit<Partner, 'id' | 'user_id' | 'created_at' | 'updated_at'>
+    partnerData: Pick<Partner, 'name' | 'email' | 'phone' | 'total_brands' | 'agency_type'> & { hq_location?: string }
   ) => {
     const { data, error } = await supabase.auth.signUp({ 
       email, 
