@@ -115,11 +115,19 @@ export type Database = {
       partners: {
         Row: {
           agency_type: Database["public"]["Enums"]["agency_type"]
+          bank_account_number: string | null
+          bank_beneficiary_name: string | null
+          bank_ifsc_code: string | null
+          bank_name: string | null
+          business_address: string | null
+          business_legal_name: string | null
           created_at: string
           email: string
+          gst_number: string | null
           hq_location: string | null
           id: string
           name: string
+          pan_number: string | null
           phone: string
           total_brands: number
           updated_at: string
@@ -127,11 +135,19 @@ export type Database = {
         }
         Insert: {
           agency_type: Database["public"]["Enums"]["agency_type"]
+          bank_account_number?: string | null
+          bank_beneficiary_name?: string | null
+          bank_ifsc_code?: string | null
+          bank_name?: string | null
+          business_address?: string | null
+          business_legal_name?: string | null
           created_at?: string
           email: string
+          gst_number?: string | null
           hq_location?: string | null
           id?: string
           name: string
+          pan_number?: string | null
           phone: string
           total_brands?: number
           updated_at?: string
@@ -139,11 +155,19 @@ export type Database = {
         }
         Update: {
           agency_type?: Database["public"]["Enums"]["agency_type"]
+          bank_account_number?: string | null
+          bank_beneficiary_name?: string | null
+          bank_ifsc_code?: string | null
+          bank_name?: string | null
+          business_address?: string | null
+          business_legal_name?: string | null
           created_at?: string
           email?: string
+          gst_number?: string | null
           hq_location?: string | null
           id?: string
           name?: string
+          pan_number?: string | null
           phone?: string
           total_brands?: number
           updated_at?: string
