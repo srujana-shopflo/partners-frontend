@@ -101,7 +101,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = async (
     email: string, 
     password: string, 
-    partnerData: Omit<Partner, 'id' | 'user_id' | 'created_at' | 'updated_at'>
+    partnerData: Pick<Partner, 'name' | 'email' | 'phone' | 'total_brands' | 'agency_type'> & { hq_location?: string }
   ) => {
     const { data, error } = await supabase.auth.signUp({ 
       email, 
