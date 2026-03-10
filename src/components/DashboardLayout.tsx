@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, FileText, User, LogOut, UserPlus } from 'lucide-react';
+import { LayoutDashboard, FileText, User, LogOut, UserPlus, Receipt } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 
