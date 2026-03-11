@@ -18,7 +18,7 @@ export async function apiClient<T>(endpoint: string, options: RequestOptions = {
   if (requiresAuth) {
     const token = localStorage.getItem('access_token');
     if (token) {
-      defaultHeaders['Authorization'] = `Bearer ${token}`;
+      defaultHeaders['Authorization'] = token;
     }
   }
 
