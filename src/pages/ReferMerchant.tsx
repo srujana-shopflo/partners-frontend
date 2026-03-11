@@ -1,51 +1,32 @@
 import { useState } from 'react';
 import { DashboardLayout } from '@/components/DashboardLayout';
 import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { createMerchantReferral } from '@/lib/authService';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
-import { Globe, TrendingUp, Phone, Mail, Package, Loader2, CheckCircle } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns';
-import { Badge } from '@/components/ui/badge';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+import { Globe, Mail, Phone, Loader2, CheckCircle, User, Building2, ShoppingBag } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const ORDER_BANDS = [
+  { value: 'LESS_THAN_10_LAKH', label: 'Less than ₹10 Lakh' },
+  { value: 'BETWEEN_10_AND_30_LAKH', label: '₹10 - ₹30 Lakh' },
+  { value: 'BETWEEN_30_AND_70_LAKH', label: '₹30 - ₹70 Lakh' },
+  { value: 'MORE_THAN_70_LAKH', label: 'More than ₹70 Lakh' },
+];
 
 export default function ReferMerchant() {
   const { partner } = useAuth();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    website_url: '',
-    gmv: '',
-    poc_name: '',
-    poc_number: '',
-    poc_email: '',
-    no_of_orders: '',
-  });
-
-  const { data: referrals, refetch } = useQuery({
-    queryKey: ['referrals', partner?.id],
-    queryFn: async () => {
-      if (!partner) return [];
-      const { data, error } = await supabase
-        .from('referrals')
-        .select('*')
-        .eq('partner_id', partner.id)
-        .order('created_at', { ascending: false });
-      
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!partner,
+    shop_name: '',
+    shop_domain: '',
+    email: '',
+    first_name: '',
+    last_name: '',
+    monthly_order_value_band: '',
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -53,61 +34,42 @@ export default function ReferMerchant() {
     if (!partner) return;
 
     setLoading(true);
-
-    const { error } = await supabase
-      .from('referrals')
-      .insert({
+    try {
+      await createMerchantReferral({
         partner_id: partner.id,
-        website_url: formData.website_url,
-        gmv: parseFloat(formData.gmv) || 0,
-        poc_name: formData.poc_name,
-        poc_number: formData.poc_number,
-        poc_email: formData.poc_email,
-        no_of_orders: parseInt(formData.no_of_orders) || 0,
+        shop_name: formData.shop_name,
+        email: formData.email,
+        first_name: formData.first_name,
+        last_name: formData.last_name,
+        role: 'AGENCY_PARTNER',
+        monthly_order_value_band: formData.monthly_order_value_band,
+        shop_domain: formData.shop_domain,
       });
 
-    if (error) {
-      toast({
-        title: 'Submission failed',
-        description: error.message,
-        variant: 'destructive',
-      });
-    } else {
       toast({
         title: 'Referral submitted!',
-        description: 'Thank you for referring a merchant. We will get in touch soon.',
+        description: 'The merchant has been referred successfully.',
       });
       setFormData({
-        website_url: '',
-        gmv: '',
-        poc_name: '',
-        poc_number: '',
-        poc_email: '',
-        no_of_orders: '',
+        shop_name: '',
+        shop_domain: '',
+        email: '',
+        first_name: '',
+        last_name: '',
+        monthly_order_value_band: '',
       });
-      refetch();
+    } catch (err: any) {
+      toast({
+        title: 'Submission failed',
+        description: err.message || 'Something went wrong',
+        variant: 'destructive',
+      });
     }
-
     setLoading(false);
   };
 
   const updateField = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-  };
-
-  const getStatusBadge = (status: string) => {
-    switch (status) {
-      case 'pending':
-        return <Badge variant="secondary" className="bg-yellow-100 text-yellow-700">Pending</Badge>;
-      case 'contacted':
-        return <Badge variant="secondary" className="bg-blue-100 text-blue-700">Contacted</Badge>;
-      case 'converted':
-        return <Badge className="bg-success text-success-foreground">Converted</Badge>;
-      case 'rejected':
-        return <Badge variant="destructive">Rejected</Badge>;
-      default:
-        return <Badge variant="secondary">{status}</Badge>;
-    }
   };
 
   if (!partner) {
@@ -123,7 +85,6 @@ export default function ReferMerchant() {
   return (
     <DashboardLayout>
       <div className="space-y-8">
-        {/* Header */}
         <div>
           <h1 className="text-3xl font-bold text-foreground">Refer a Merchant</h1>
           <p className="text-muted-foreground mt-1">
@@ -131,7 +92,6 @@ export default function ReferMerchant() {
           </p>
         </div>
 
-        {/* Referral Form */}
         <Card className="card-elevated">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -144,95 +104,97 @@ export default function ReferMerchant() {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="space-y-2">
-                  <Label htmlFor="website_url" className="flex items-center gap-2">
+                  <Label htmlFor="shop_name" className="flex items-center gap-2">
+                    <Building2 className="h-4 w-4" />
+                    Shop Name
+                  </Label>
+                  <Input
+                    id="shop_name"
+                    placeholder="e.g. Nike"
+                    value={formData.shop_name}
+                    onChange={(e) => updateField('shop_name', e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="shop_domain" className="flex items-center gap-2">
                     <Globe className="h-4 w-4" />
-                    Website URL
+                    Shop Domain
                   </Label>
                   <Input
-                    id="website_url"
-                    type="url"
-                    placeholder="https://example.com"
-                    value={formData.website_url}
-                    onChange={(e) => updateField('website_url', e.target.value)}
+                    id="shop_domain"
+                    placeholder="e.g. nike.com"
+                    value={formData.shop_domain}
+                    onChange={(e) => updateField('shop_domain', e.target.value)}
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="gmv" className="flex items-center gap-2">
-                    <TrendingUp className="h-4 w-4" />
-                    GMV (Monthly in INR)
+                  <Label htmlFor="first_name" className="flex items-center gap-2">
+                    <User className="h-4 w-4" />
+                    First Name
                   </Label>
                   <Input
-                    id="gmv"
-                    type="number"
-                    min="0"
-                    placeholder="1000000"
-                    value={formData.gmv}
-                    onChange={(e) => updateField('gmv', e.target.value)}
+                    id="first_name"
+                    placeholder="e.g. Air"
+                    value={formData.first_name}
+                    onChange={(e) => updateField('first_name', e.target.value)}
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="poc_name" className="flex items-center gap-2">
+                  <Label htmlFor="last_name" className="flex items-center gap-2">
+                    <User className="h-4 w-4" />
+                    Last Name
+                  </Label>
+                  <Input
+                    id="last_name"
+                    placeholder="e.g. Jordan"
+                    value={formData.last_name}
+                    onChange={(e) => updateField('last_name', e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="email" className="flex items-center gap-2">
                     <Mail className="h-4 w-4" />
-                    POC Name
+                    Email
                   </Label>
                   <Input
-                    id="poc_name"
-                    type="text"
-                    placeholder="John Doe"
-                    value={formData.poc_name}
-                    onChange={(e) => updateField('poc_name', e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="poc_email" className="flex items-center gap-2">
-                    <Mail className="h-4 w-4" />
-                    POC Email
-                  </Label>
-                  <Input
-                    id="poc_email"
+                    id="email"
                     type="email"
-                    placeholder="john@example.com"
-                    value={formData.poc_email}
-                    onChange={(e) => updateField('poc_email', e.target.value)}
+                    placeholder="merchant@example.com"
+                    value={formData.email}
+                    onChange={(e) => updateField('email', e.target.value)}
                     required
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="poc_number" className="flex items-center gap-2">
-                    <Phone className="h-4 w-4" />
-                    POC Phone Number
+                  <Label htmlFor="order_band" className="flex items-center gap-2">
+                    <ShoppingBag className="h-4 w-4" />
+                    Monthly Order Value
                   </Label>
-                  <Input
-                    id="poc_number"
-                    type="tel"
-                    placeholder="+91 9876543210"
-                    value={formData.poc_number}
-                    onChange={(e) => updateField('poc_number', e.target.value)}
+                  <Select
+                    value={formData.monthly_order_value_band}
+                    onValueChange={(v) => updateField('monthly_order_value_band', v)}
                     required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="no_of_orders" className="flex items-center gap-2">
-                    <Package className="h-4 w-4" />
-                    No. of Orders (Monthly)
-                  </Label>
-                  <Input
-                    id="no_of_orders"
-                    type="number"
-                    min="0"
-                    placeholder="5000"
-                    value={formData.no_of_orders}
-                    onChange={(e) => updateField('no_of_orders', e.target.value)}
-                    required
-                  />
+                  >
+                    <SelectTrigger id="order_band">
+                      <SelectValue placeholder="Select range" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {ORDER_BANDS.map((band) => (
+                        <SelectItem key={band.value} value={band.value}>
+                          {band.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
@@ -243,57 +205,6 @@ export default function ReferMerchant() {
             </form>
           </CardContent>
         </Card>
-
-        {/* Previous Referrals */}
-        {referrals && referrals.length > 0 && (
-          <Card className="card-elevated">
-            <CardHeader>
-              <CardTitle>Your Referrals</CardTitle>
-              <CardDescription>Track the status of your submitted referrals</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="rounded-lg border border-border overflow-hidden">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="bg-muted/50">
-                      <TableHead>Website</TableHead>
-                      <TableHead>POC Name</TableHead>
-                      <TableHead>POC Email</TableHead>
-                      <TableHead className="text-right">GMV</TableHead>
-                      <TableHead className="text-right">Orders</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Submitted</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {referrals.map((referral) => (
-                      <TableRow key={referral.id}>
-                        <TableCell className="font-medium">
-                          <a 
-                            href={referral.website_url} 
-                            target="_blank" 
-                            rel="noopener noreferrer"
-                            className="text-primary hover:underline"
-                          >
-                            {new URL(referral.website_url).hostname}
-                          </a>
-                        </TableCell>
-                        <TableCell>{referral.poc_name}</TableCell>
-                        <TableCell>{referral.poc_email}</TableCell>
-                        <TableCell className="text-right">₹{Number(referral.gmv).toLocaleString('en-IN')}</TableCell>
-                        <TableCell className="text-right">{referral.no_of_orders.toLocaleString()}</TableCell>
-                        <TableCell>{getStatusBadge(referral.status)}</TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {format(new Date(referral.created_at), 'dd MMM yyyy')}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
-        )}
       </div>
     </DashboardLayout>
   );

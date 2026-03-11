@@ -6,6 +6,7 @@ interface Partner {
   name: string;
   email: string;
   phone: string;
+  user_id: string;
 }
 
 interface AuthContextType {
@@ -23,6 +24,16 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+function decodeJwtPayload(token: string): Record<string, any> | null {
+  try {
+    const base64 = token.split('.')[1];
+    const json = atob(base64.replace(/-/g, '+').replace(/_/g, '/'));
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [partner, setPartner] = useState<Partner | null>(null);
   const [loading, setLoading] = useState(true);
@@ -31,14 +42,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const isAuthenticated = !!localStorage.getItem('access_token');
 
   useEffect(() => {
-    // Restore session from localStorage
     const token = localStorage.getItem('access_token');
     const storedPartner = localStorage.getItem('partner_data');
     if (token && storedPartner) {
       try {
         setPartner(JSON.parse(storedPartner));
       } catch {
-        // Invalid data, clear
         localStorage.removeItem('partner_data');
       }
     }
@@ -52,7 +61,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (cId) {
         setContextId(cId);
         localStorage.setItem('context_id', cId);
-        // Store email temporarily for partner data
         localStorage.setItem('pending_email', email);
         return { error: null, contextId: cId };
       }
@@ -70,23 +78,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const response = await verifyOtp(cId, otp);
       if (response?.success && response?.data?.access_token) {
-        localStorage.setItem('access_token', response.data.access_token);
+        const accessToken = response.data.access_token;
+        localStorage.setItem('access_token', accessToken);
         localStorage.setItem('refresh_token', response.data.refresh_token);
         localStorage.setItem('token_type', response.data.token_type);
         localStorage.setItem('access_token_expires_at', String(response.data.access_token_expires_at));
 
-        // Set a minimal partner object from stored email
-        const email = localStorage.getItem('pending_email') || '';
+        // Decode JWT to extract user_id
+        const decoded = decodeJwtPayload(accessToken);
+        const userId = decoded?.payload?.user_id || '';
+        const oid = decoded?.payload?.oid || '';
+
+        const email = localStorage.getItem('pending_email') || oid;
         const partnerData: Partner = {
-          id: '', // Will be populated from API later
+          id: userId,
           name: email.split('@')[0],
           email,
           phone: '',
+          user_id: userId,
         };
         setPartner(partnerData);
         localStorage.setItem('partner_data', JSON.stringify(partnerData));
 
-        // Cleanup
         localStorage.removeItem('context_id');
         localStorage.removeItem('pending_email');
         setContextId(null);
