@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, BarChart3, Users, Wallet, Shield } from 'lucide-react';
 
 const Index = () => {
-  const { user, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return (
