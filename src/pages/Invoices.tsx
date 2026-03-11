@@ -109,7 +109,7 @@ export default function Invoices() {
 
     setUploading(true);
     const fileExt = selectedFile.name.split('.').pop();
-    const filePath = `${user.id}/${Date.now()}.${fileExt}`;
+    const filePath = `${partner.id}/${Date.now()}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
       .from('invoices')

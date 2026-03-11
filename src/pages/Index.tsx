@@ -118,7 +118,7 @@ const Index = () => {
           <p className="text-muted-foreground mb-8">
             Join hundreds of partners already earning with Shopflo
           </p>
-          {!user && (
+          {!isAuthenticated && (
             <Button size="lg" asChild>
               <Link to="/signup">
                 Create Partner Account
