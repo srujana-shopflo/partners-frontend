@@ -12,10 +12,10 @@ interface ProfileCardProps {
   partner: {
     name: string;
     email: string;
-    agency_type: string;
-    total_brands: number;
-    hq_location: string | null;
-    created_at: string;
+    agency_type?: string;
+    total_brands?: number;
+    hq_location?: string | null;
+    created_at?: string;
   };
 }
 
