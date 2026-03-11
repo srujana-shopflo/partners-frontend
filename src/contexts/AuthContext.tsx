@@ -22,7 +22,20 @@ interface AuthContextType {
   refreshPartner: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const defaultAuthContext: AuthContextType = {
+  partner: null,
+  loading: true,
+  isAuthenticated: false,
+  contextId: null,
+  setContextId: () => {},
+  signIn: async () => ({ error: new Error('AuthProvider not initialized') }),
+  verifyOtpCode: async () => ({ error: new Error('AuthProvider not initialized') }),
+  signUp: async () => ({ error: new Error('AuthProvider not initialized') }),
+  signOut: () => {},
+  refreshPartner: async () => {},
+};
+
+const AuthContext = createContext<AuthContextType>(defaultAuthContext);
 
 function decodeJwtPayload(token: string): Record<string, any> | null {
   try {
