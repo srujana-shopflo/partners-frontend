@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight, BarChart3, Users, Wallet, Shield } from 'lucide-react';
 
 const Index = () => {
-  const { user, loading } = useAuth();
+  const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return (
@@ -21,7 +21,7 @@ const Index = () => {
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <h1 className="text-xl font-bold text-foreground">Shopflo Partners</h1>
           <div className="flex items-center gap-4">
-            {user ? (
+            {isAuthenticated ? (
               <Button asChild>
                 <Link to="/dashboard/accounts">
                   Go to Dashboard
@@ -54,7 +54,7 @@ const Index = () => {
             Track your referrals, monitor your earnings, and grow together.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            {user ? (
+            {isAuthenticated ? (
               <Button size="lg" asChild>
                 <Link to="/dashboard/accounts">
                   Open Dashboard
@@ -118,7 +118,7 @@ const Index = () => {
           <p className="text-muted-foreground mb-8">
             Join hundreds of partners already earning with Shopflo
           </p>
-          {!user && (
+          {!isAuthenticated && (
             <Button size="lg" asChild>
               <Link to="/signup">
                 Create Partner Account

@@ -39,7 +39,7 @@ function getCurrentYear(): number {
 }
 
 export default function Invoices() {
-  const { partner, user } = useAuth();
+  const { partner } = useAuth();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [pendingTotal, setPendingTotal] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -102,14 +102,14 @@ export default function Invoices() {
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!partner || !user || !selectedFile) {
+    if (!partner || !selectedFile) {
       toast({ title: 'Missing file', description: 'Please select an invoice file to upload.', variant: 'destructive' });
       return;
     }
 
     setUploading(true);
     const fileExt = selectedFile.name.split('.').pop();
-    const filePath = `${user.id}/${Date.now()}.${fileExt}`;
+    const filePath = `${partner.id}/${Date.now()}.${fileExt}`;
 
     const { error: uploadError } = await supabase.storage
       .from('invoices')
