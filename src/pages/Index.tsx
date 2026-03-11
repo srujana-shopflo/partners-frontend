@@ -54,7 +54,7 @@ const Index = () => {
             Track your referrals, monitor your earnings, and grow together.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            {user ? (
+            {isAuthenticated ? (
               <Button size="lg" asChild>
                 <Link to="/dashboard/accounts">
                   Open Dashboard
