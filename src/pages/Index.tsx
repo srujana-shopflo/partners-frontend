@@ -21,7 +21,7 @@ const Index = () => {
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <h1 className="text-xl font-bold text-foreground">Shopflo Partners</h1>
           <div className="flex items-center gap-4">
-            {user ? (
+            {isAuthenticated ? (
               <Button asChild>
                 <Link to="/dashboard/accounts">
                   Go to Dashboard
