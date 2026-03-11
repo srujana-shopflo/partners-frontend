@@ -102,7 +102,7 @@ export default function Invoices() {
 
   const handleUpload = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!partner || !user || !selectedFile) {
+    if (!partner || !selectedFile) {
       toast({ title: 'Missing file', description: 'Please select an invoice file to upload.', variant: 'destructive' });
       return;
     }
