@@ -20,9 +20,9 @@ interface EditProfileFormProps {
     name: string;
     email: string;
     phone: string;
-    total_brands: number;
-    agency_type: string;
-    hq_location: string | null;
+    total_brands?: number;
+    agency_type?: string;
+    hq_location?: string | null;
   };
   onSaved: () => Promise<void>;
 }

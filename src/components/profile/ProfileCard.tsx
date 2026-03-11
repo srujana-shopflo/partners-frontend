@@ -58,7 +58,7 @@ export function ProfileCard({ partner }: ProfileCardProps) {
             <Check className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">Member since:</span>
             <span className="font-medium">
-              {format(new Date(partner.created_at), 'MMMM dd, yyyy')}
+              {partner.created_at ? format(new Date(partner.created_at), 'MMMM dd, yyyy') : 'N/A'}
             </span>
           </div>
         </div>
