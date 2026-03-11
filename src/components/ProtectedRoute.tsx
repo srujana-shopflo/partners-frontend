@@ -6,7 +6,7 @@ interface ProtectedRouteProps {
 }
 
 export function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { user, loading, partner } = useAuth();
+  const { partner, loading, isAuthenticated } = useAuth();
 
   if (loading) {
     return (
@@ -16,7 +16,7 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
     );
   }
 
-  if (!user || !partner) {
+  if (!isAuthenticated || !partner) {
     return <Navigate to="/login" replace />;
   }
 

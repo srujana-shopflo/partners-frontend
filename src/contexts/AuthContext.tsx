@@ -1,147 +1,141 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { User, Session } from '@supabase/supabase-js';
-import { supabase } from '@/integrations/supabase/client';
+import { loginPartner, verifyOtp, registerPartner } from '@/lib/authService';
 
 interface Partner {
   id: string;
-  user_id: string;
   name: string;
   email: string;
   phone: string;
-  total_brands: number;
-  agency_type: 'shopify_website_developer' | 'cro' | 'marketing_and_ads';
-  hq_location: string | null;
-  gst_number: string | null;
-  pan_number: string | null;
-  business_legal_name: string | null;
-  business_address: string | null;
-  bank_account_number: string | null;
-  bank_ifsc_code: string | null;
-  bank_name: string | null;
-  bank_beneficiary_name: string | null;
-  created_at: string;
-  updated_at: string;
 }
 
 interface AuthContextType {
-  user: User | null;
-  session: Session | null;
   partner: Partner | null;
   loading: boolean;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signUp: (email: string, password: string, partnerData: Pick<Partner, 'name' | 'email' | 'phone' | 'total_brands' | 'agency_type'> & { hq_location?: string }) => Promise<{ error: Error | null }>;
-  signOut: () => Promise<void>;
+  isAuthenticated: boolean;
+  contextId: string | null;
+  setContextId: (id: string | null) => void;
+  signIn: (email: string, password: string) => Promise<{ error: Error | null; contextId?: string }>;
+  verifyOtpCode: (otp: string) => Promise<{ error: Error | null }>;
+  signUp: (payload: any) => Promise<{ error: Error | null }>;
+  signOut: () => void;
   refreshPartner: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
   const [partner, setPartner] = useState<Partner | null>(null);
   const [loading, setLoading] = useState(true);
+  const [contextId, setContextId] = useState<string | null>(null);
 
-  const fetchPartner = async (userId: string) => {
-    const { data, error } = await supabase
-      .from('partners')
-      .select('*')
-      .eq('user_id', userId)
-      .single();
-    
-    if (!error && data) {
-      setPartner(data as Partner);
-    }
-  };
-
-  const refreshPartner = async () => {
-    if (user) {
-      await fetchPartner(user.id);
-    }
-  };
+  const isAuthenticated = !!localStorage.getItem('access_token');
 
   useEffect(() => {
-    // Set up auth state listener FIRST
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        
-        if (session?.user) {
-          // Use setTimeout to avoid potential deadlocks
-          setTimeout(() => fetchPartner(session.user.id), 0);
-        } else {
-          setPartner(null);
-        }
-        
-        setLoading(false);
+    // Restore session from localStorage
+    const token = localStorage.getItem('access_token');
+    const storedPartner = localStorage.getItem('partner_data');
+    if (token && storedPartner) {
+      try {
+        setPartner(JSON.parse(storedPartner));
+      } catch {
+        // Invalid data, clear
+        localStorage.removeItem('partner_data');
       }
-    );
-
-    // THEN get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      
-      if (session?.user) {
-        fetchPartner(session.user.id);
-      }
-      
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+    }
+    setLoading(false);
   }, []);
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    return { error };
-  };
-
-  const signUp = async (
-    email: string, 
-    password: string, 
-    partnerData: Pick<Partner, 'name' | 'email' | 'phone' | 'total_brands' | 'agency_type'> & { hq_location?: string }
-  ) => {
-    const { data, error } = await supabase.auth.signUp({ 
-      email, 
-      password,
-      options: {
-        emailRedirectTo: window.location.origin
+    try {
+      const response = await loginPartner(email, password);
+      const cId = response?.data?.context_id;
+      if (cId) {
+        setContextId(cId);
+        localStorage.setItem('context_id', cId);
+        // Store email temporarily for partner data
+        localStorage.setItem('pending_email', email);
+        return { error: null, contextId: cId };
       }
-    });
-    
-    if (error) return { error };
-    
-    if (data.user) {
-      const { error: partnerError } = await supabase
-        .from('partners')
-        .insert({
-          user_id: data.user.id,
-          ...partnerData
-        });
-      
-      if (partnerError) return { error: partnerError };
+      return { error: new Error('No context_id received from server') };
+    } catch (err: any) {
+      return { error: err };
     }
-    
-    return { error: null };
   };
 
-  const signOut = async () => {
-    await supabase.auth.signOut();
+  const verifyOtpCode = async (otp: string) => {
+    const cId = contextId || localStorage.getItem('context_id');
+    if (!cId) {
+      return { error: new Error('No context_id found. Please sign in again.') };
+    }
+    try {
+      const response = await verifyOtp(cId, otp);
+      if (response?.success && response?.data?.access_token) {
+        localStorage.setItem('access_token', response.data.access_token);
+        localStorage.setItem('refresh_token', response.data.refresh_token);
+        localStorage.setItem('token_type', response.data.token_type);
+        localStorage.setItem('access_token_expires_at', String(response.data.access_token_expires_at));
+
+        // Set a minimal partner object from stored email
+        const email = localStorage.getItem('pending_email') || '';
+        const partnerData: Partner = {
+          id: '', // Will be populated from API later
+          name: email.split('@')[0],
+          email,
+          phone: '',
+        };
+        setPartner(partnerData);
+        localStorage.setItem('partner_data', JSON.stringify(partnerData));
+
+        // Cleanup
+        localStorage.removeItem('context_id');
+        localStorage.removeItem('pending_email');
+        setContextId(null);
+
+        return { error: null };
+      }
+      return { error: new Error('OTP verification failed') };
+    } catch (err: any) {
+      return { error: err };
+    }
+  };
+
+  const signUp = async (payload: any) => {
+    try {
+      await registerPartner(payload);
+      return { error: null };
+    } catch (err: any) {
+      return { error: err };
+    }
+  };
+
+  const signOut = () => {
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+    localStorage.removeItem('token_type');
+    localStorage.removeItem('access_token_expires_at');
+    localStorage.removeItem('partner_data');
+    localStorage.removeItem('context_id');
+    localStorage.removeItem('pending_email');
     setPartner(null);
+    setContextId(null);
+  };
+
+  const refreshPartner = async () => {
+    // Could fetch partner details from API in the future
   };
 
   return (
-    <AuthContext.Provider value={{ 
-      user, 
-      session, 
-      partner, 
-      loading, 
-      signIn, 
-      signUp, 
+    <AuthContext.Provider value={{
+      partner,
+      loading,
+      isAuthenticated,
+      contextId,
+      setContextId,
+      signIn,
+      verifyOtpCode,
+      signUp,
       signOut,
-      refreshPartner
+      refreshPartner,
     }}>
       {children}
     </AuthContext.Provider>

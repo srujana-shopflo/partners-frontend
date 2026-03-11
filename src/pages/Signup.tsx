@@ -9,22 +9,22 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { toast } from '@/hooks/use-toast';
 import { Loader2 } from 'lucide-react';
 
-const agencyTypes = [
-  { value: 'shopify_website_developer', label: 'Shopify Website Developer' },
-  { value: 'cro', label: 'CROs' },
-  { value: 'marketing_and_ads', label: 'Marketing and Ads' },
-] as const;
-
 export default function Signup() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    password: '',
-    confirmPassword: '',
-    totalBrands: '',
-    agencyType: '' as 'shopify_website_developer' | 'cro' | 'marketing_and_ads' | '',
-    hqLocation: '',
+    city: '',
+    state: '',
+    country: 'India',
+    bankName: '',
+    ifscCode: '',
+    gstNumber: '',
+    postalCode: '',
+    addressLine1: '',
+    addressLine2: '',
+    accountNumber: '',
+    accountHolderName: '',
   });
   const [loading, setLoading] = useState(false);
   const { signUp } = useAuth();
@@ -32,39 +32,35 @@ export default function Signup() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (formData.password !== formData.confirmPassword) {
-      toast({
-        title: 'Password mismatch',
-        description: 'Passwords do not match.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
-    if (!formData.agencyType) {
-      toast({
-        title: 'Agency type required',
-        description: 'Please select your agency type.',
-        variant: 'destructive',
-      });
-      return;
-    }
-
     setLoading(true);
 
-    const { error } = await signUp(formData.email, formData.password, {
+    const payload = {
       name: formData.name,
       email: formData.email,
-      phone: formData.phone,
-      total_brands: parseInt(formData.totalBrands) || 0,
-      agency_type: formData.agencyType,
-      hq_location: formData.hqLocation || null,
-    });
+      phone_number: formData.phone,
+      business_details: {
+        city: formData.city,
+        state: formData.state,
+        country: formData.country,
+        bankName: formData.bankName,
+        ifscCode: formData.ifscCode,
+        gstNumber: formData.gstNumber,
+        postalCode: formData.postalCode,
+        addressLine1: formData.addressLine1,
+        addressLine2: formData.addressLine2,
+        accountNumber: formData.accountNumber,
+        accountHolderName: formData.accountHolderName,
+      },
+      external_partner_id: null,
+      revenue_share_percentage: 20.0,
+      revenue_sharing_months: 24,
+    };
+
+    const { error } = await signUp(payload);
 
     if (error) {
       toast({
-        title: 'Signup failed',
+        title: 'Registration failed',
         description: error.message,
         variant: 'destructive',
       });
@@ -73,10 +69,10 @@ export default function Signup() {
     }
 
     toast({
-      title: 'Account created!',
-      description: 'Welcome to Shopflo Partners.',
+      title: 'Registration successful!',
+      description: 'Your partner account has been created. Please sign in.',
     });
-    navigate('/dashboard/accounts');
+    navigate('/login');
   };
 
   const updateField = (field: string, value: string) => {
@@ -85,124 +81,181 @@ export default function Signup() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background p-4 py-12">
-      <Card className="w-full max-w-md card-elevated">
+      <Card className="w-full max-w-2xl card-elevated">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">Become a Partner</CardTitle>
           <CardDescription>
-            Create your Shopflo partner account
+            Register your agency with Shopflo
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
-              <Input
-                id="name"
-                type="text"
-                placeholder="John Doe"
-                value={formData.name}
-                onChange={(e) => updateField('name', e.target.value)}
-                required
-              />
+          <CardContent className="space-y-6">
+            {/* Basic Information */}
+            <div>
+              <h3 className="text-lg font-semibold text-foreground mb-3">Basic Information</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Full Name</Label>
+                  <Input
+                    id="name"
+                    placeholder="John Doe"
+                    value={formData.name}
+                    onChange={(e) => updateField('name', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="partner@example.com"
+                    value={formData.email}
+                    onChange={(e) => updateField('email', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="phone">Phone Number</Label>
+                  <Input
+                    id="phone"
+                    type="tel"
+                    placeholder="+91 98765 43210"
+                    value={formData.phone}
+                    onChange={(e) => updateField('phone', e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="partner@example.com"
-                value={formData.email}
-                onChange={(e) => updateField('email', e.target.value)}
-                required
-              />
+            {/* Business Address */}
+            <div>
+              <h3 className="text-lg font-semibold text-foreground mb-3">Business Address</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="addressLine1">Address Line 1</Label>
+                  <Input
+                    id="addressLine1"
+                    placeholder="123 Business Street"
+                    value={formData.addressLine1}
+                    onChange={(e) => updateField('addressLine1', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="addressLine2">Address Line 2</Label>
+                  <Input
+                    id="addressLine2"
+                    placeholder="Suite 100 (optional)"
+                    value={formData.addressLine2}
+                    onChange={(e) => updateField('addressLine2', e.target.value)}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="city">City</Label>
+                  <Input
+                    id="city"
+                    placeholder="Mumbai"
+                    value={formData.city}
+                    onChange={(e) => updateField('city', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="state">State</Label>
+                  <Input
+                    id="state"
+                    placeholder="Maharashtra"
+                    value={formData.state}
+                    onChange={(e) => updateField('state', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="country">Country</Label>
+                  <Input
+                    id="country"
+                    placeholder="India"
+                    value={formData.country}
+                    onChange={(e) => updateField('country', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="postalCode">Postal Code</Label>
+                  <Input
+                    id="postalCode"
+                    placeholder="400001"
+                    value={formData.postalCode}
+                    onChange={(e) => updateField('postalCode', e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="phone">Phone Number</Label>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="+91 98765 43210"
-                value={formData.phone}
-                onChange={(e) => updateField('phone', e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="totalBrands">Total Brands Working With</Label>
-              <Input
-                id="totalBrands"
-                type="number"
-                placeholder="10"
-                min="0"
-                value={formData.totalBrands}
-                onChange={(e) => updateField('totalBrands', e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="hqLocation">HQ Location</Label>
-              <Input
-                id="hqLocation"
-                type="text"
-                placeholder="Mumbai, India"
-                value={formData.hqLocation}
-                onChange={(e) => updateField('hqLocation', e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="agencyType">Type of Agency</Label>
-              <Select 
-                value={formData.agencyType} 
-                onValueChange={(value) => updateField('agencyType', value)}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select agency type" />
-                </SelectTrigger>
-                <SelectContent>
-                  {agencyTypes.map((type) => (
-                    <SelectItem key={type.value} value={type.value}>
-                      {type.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                value={formData.password}
-                onChange={(e) => updateField('password', e.target.value)}
-                required
-                minLength={6}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="••••••••"
-                value={formData.confirmPassword}
-                onChange={(e) => updateField('confirmPassword', e.target.value)}
-                required
-                minLength={6}
-              />
+            {/* Bank & Tax Details */}
+            <div>
+              <h3 className="text-lg font-semibold text-foreground mb-3">Bank & Tax Details</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="bankName">Bank Name</Label>
+                  <Input
+                    id="bankName"
+                    placeholder="HDFC Bank"
+                    value={formData.bankName}
+                    onChange={(e) => updateField('bankName', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="accountNumber">Account Number</Label>
+                  <Input
+                    id="accountNumber"
+                    placeholder="1234567890"
+                    value={formData.accountNumber}
+                    onChange={(e) => updateField('accountNumber', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="accountHolderName">Account Holder Name</Label>
+                  <Input
+                    id="accountHolderName"
+                    placeholder="John Doe"
+                    value={formData.accountHolderName}
+                    onChange={(e) => updateField('accountHolderName', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="ifscCode">IFSC Code</Label>
+                  <Input
+                    id="ifscCode"
+                    placeholder="HDFC0001234"
+                    value={formData.ifscCode}
+                    onChange={(e) => updateField('ifscCode', e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="space-y-2 md:col-span-2">
+                  <Label htmlFor="gstNumber">GST Number</Label>
+                  <Input
+                    id="gstNumber"
+                    placeholder="22AAAAA0000A1Z5"
+                    value={formData.gstNumber}
+                    onChange={(e) => updateField('gstNumber', e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-4">
             <Button type="submit" className="w-full" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Create Account
+              Register as Partner
             </Button>
             <p className="text-sm text-muted-foreground text-center">
               Already a partner?{' '}

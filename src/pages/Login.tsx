@@ -19,7 +19,7 @@ export default function Login() {
     e.preventDefault();
     setLoading(true);
 
-    const { error } = await signIn(email, password);
+    const { error, contextId } = await signIn(email, password);
 
     if (error) {
       toast({
@@ -31,11 +31,14 @@ export default function Login() {
       return;
     }
 
-    toast({
-      title: 'Welcome back!',
-      description: 'You have successfully logged in.',
-    });
-    navigate('/dashboard/accounts');
+    if (contextId) {
+      toast({
+        title: 'OTP Sent',
+        description: 'Please check your email for the verification code.',
+      });
+      navigate('/verify-otp');
+    }
+    setLoading(false);
   };
 
   return (
