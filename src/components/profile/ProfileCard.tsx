@@ -47,7 +47,7 @@ export function ProfileCard({ partner }: ProfileCardProps) {
           <div className="flex items-center gap-2 text-sm">
             <Building2 className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">Brands:</span>
-            <span className="font-medium">{partner.total_brands}</span>
+            <span className="font-medium">{partner.total_brands ?? 'N/A'}</span>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <MapPin className="h-4 w-4 text-muted-foreground" />
