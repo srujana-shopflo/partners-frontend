@@ -39,7 +39,7 @@ function getCurrentYear(): number {
 }
 
 export default function Invoices() {
-  const { partner, user } = useAuth();
+  const { partner } = useAuth();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [pendingTotal, setPendingTotal] = useState(0);
   const [loading, setLoading] = useState(true);
