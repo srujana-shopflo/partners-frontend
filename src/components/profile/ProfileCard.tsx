@@ -41,7 +41,7 @@ export function ProfileCard({ partner }: ProfileCardProps) {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">Agency Type:</span>
             <span className="font-medium">
-              {agencyTypes.find(t => t.value === partner.agency_type)?.label}
+              {agencyTypes.find(t => t.value === partner.agency_type)?.label || 'N/A'}
             </span>
           </div>
           <div className="flex items-center gap-2 text-sm">
