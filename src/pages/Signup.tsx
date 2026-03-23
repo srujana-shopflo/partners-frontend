@@ -1,30 +1,45 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { toast } from '@/hooks/use-toast';
-import { Loader2 } from 'lucide-react';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { toast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
 
 export default function Signup() {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    city: '',
-    state: '',
-    country: 'India',
-    bankName: '',
-    ifscCode: '',
-    gstNumber: '',
-    postalCode: '',
-    addressLine1: '',
-    addressLine2: '',
-    accountNumber: '',
-    accountHolderName: '',
+    name: "",
+    email: "",
+    phone: "",
+    city: "",
+    state: "",
+    country: "India",
+    bankName: "",
+    ifscCode: "",
+    gstNumber: "",
+    postalCode: "",
+    addressLine1: "",
+    addressLine2: "",
+    accountNumber: "",
+    accountHolderName: "",
+    agencyType: "",
+    numberOfBrands: "",
   });
   const [loading, setLoading] = useState(false);
   const { signUp } = useAuth();
@@ -42,41 +57,46 @@ export default function Signup() {
         city: formData.city,
         state: formData.state,
         country: formData.country,
-        bankName: formData.bankName,
-        ifscCode: formData.ifscCode,
-        gstNumber: formData.gstNumber,
-        postalCode: formData.postalCode,
-        addressLine1: formData.addressLine1,
-        addressLine2: formData.addressLine2,
-        accountNumber: formData.accountNumber,
-        accountHolderName: formData.accountHolderName,
+        bank_name: formData.bankName,
+        ifsc_code: formData.ifscCode,
+        gst_number: formData.gstNumber,
+        postal_code: formData.postalCode,
+        address_line1: formData.addressLine1,
+        address_line2: formData.addressLine2,
+        account_number: formData.accountNumber,
+        account_holder_name: formData.accountHolderName,
       },
       external_partner_id: null,
       revenue_share_percentage: 20.0,
       revenue_sharing_months: 24,
+      partner_percentage_calculator: "PERCENTAGE",
+      agency_type: formData.agencyType,
+      number_of_brands: formData.numberOfBrands
+        ? parseInt(formData.numberOfBrands)
+        : 0,
     };
 
     const { error } = await signUp(payload);
 
     if (error) {
       toast({
-        title: 'Registration failed',
+        title: "Registration failed",
         description: error.message,
-        variant: 'destructive',
+        variant: "destructive",
       });
       setLoading(false);
       return;
     }
 
     toast({
-      title: 'Registration successful!',
-      description: 'Your partner account has been created. Please sign in.',
+      title: "Registration successful!",
+      description: "Your partner account has been created. Please sign in.",
     });
-    navigate('/login');
+    navigate("/login");
   };
 
   const updateField = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   return (
@@ -84,15 +104,15 @@ export default function Signup() {
       <Card className="w-full max-w-2xl card-elevated">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">Become a Partner</CardTitle>
-          <CardDescription>
-            Register your agency with Shopflo
-          </CardDescription>
+          <CardDescription>Register your agency with Shopflo</CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit}>
           <CardContent className="space-y-6">
             {/* Basic Information */}
             <div>
-              <h3 className="text-lg font-semibold text-foreground mb-3">Basic Information</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-3">
+                Basic Information
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="name">Full Name</Label>
@@ -100,7 +120,7 @@ export default function Signup() {
                     id="name"
                     placeholder="John Doe"
                     value={formData.name}
-                    onChange={(e) => updateField('name', e.target.value)}
+                    onChange={(e) => updateField("name", e.target.value)}
                     required
                   />
                 </div>
@@ -111,18 +131,44 @@ export default function Signup() {
                     type="email"
                     placeholder="partner@example.com"
                     value={formData.email}
-                    onChange={(e) => updateField('email', e.target.value)}
+                    onChange={(e) => updateField("email", e.target.value)}
                     required
                   />
                 </div>
-                <div className="space-y-2 md:col-span-2">
-                  <Label htmlFor="phone">Phone Number</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="agencyType">Type of Agency</Label>
+                  <Select
+                    value={formData.agencyType}
+                    onValueChange={(value) => updateField("agencyType", value)}
+                    required
+                  >
+                    <SelectTrigger id="agencyType">
+                      <SelectValue placeholder="Select type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="SHOPIFY_WEBSITE_DEVELOPER">
+                        Shopify Website Developer
+                      </SelectItem>
+                      <SelectItem value="CROS">CROs</SelectItem>
+                      <SelectItem value="MARKETING_AND_ADS">
+                        Marketing and Ads
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="numberOfBrands">
+                    Number of Brands Working With
+                  </Label>
                   <Input
-                    id="phone"
-                    type="tel"
-                    placeholder="+91 98765 43210"
-                    value={formData.phone}
-                    onChange={(e) => updateField('phone', e.target.value)}
+                    id="numberOfBrands"
+                    type="number"
+                    min="0"
+                    placeholder="e.g. 10"
+                    value={formData.numberOfBrands}
+                    onChange={(e) =>
+                      updateField("numberOfBrands", e.target.value)
+                    }
                     required
                   />
                 </div>
@@ -131,7 +177,9 @@ export default function Signup() {
 
             {/* Business Address */}
             <div>
-              <h3 className="text-lg font-semibold text-foreground mb-3">Business Address</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-3">
+                Business Address
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2 md:col-span-2">
                   <Label htmlFor="addressLine1">Address Line 1</Label>
@@ -139,7 +187,9 @@ export default function Signup() {
                     id="addressLine1"
                     placeholder="123 Business Street"
                     value={formData.addressLine1}
-                    onChange={(e) => updateField('addressLine1', e.target.value)}
+                    onChange={(e) =>
+                      updateField("addressLine1", e.target.value)
+                    }
                     required
                   />
                 </div>
@@ -149,7 +199,9 @@ export default function Signup() {
                     id="addressLine2"
                     placeholder="Suite 100 (optional)"
                     value={formData.addressLine2}
-                    onChange={(e) => updateField('addressLine2', e.target.value)}
+                    onChange={(e) =>
+                      updateField("addressLine2", e.target.value)
+                    }
                   />
                 </div>
                 <div className="space-y-2">
@@ -158,7 +210,7 @@ export default function Signup() {
                     id="city"
                     placeholder="Mumbai"
                     value={formData.city}
-                    onChange={(e) => updateField('city', e.target.value)}
+                    onChange={(e) => updateField("city", e.target.value)}
                     required
                   />
                 </div>
@@ -168,7 +220,7 @@ export default function Signup() {
                     id="state"
                     placeholder="Maharashtra"
                     value={formData.state}
-                    onChange={(e) => updateField('state', e.target.value)}
+                    onChange={(e) => updateField("state", e.target.value)}
                     required
                   />
                 </div>
@@ -178,7 +230,7 @@ export default function Signup() {
                     id="country"
                     placeholder="India"
                     value={formData.country}
-                    onChange={(e) => updateField('country', e.target.value)}
+                    onChange={(e) => updateField("country", e.target.value)}
                     required
                   />
                 </div>
@@ -188,7 +240,7 @@ export default function Signup() {
                     id="postalCode"
                     placeholder="400001"
                     value={formData.postalCode}
-                    onChange={(e) => updateField('postalCode', e.target.value)}
+                    onChange={(e) => updateField("postalCode", e.target.value)}
                     required
                   />
                 </div>
@@ -197,7 +249,9 @@ export default function Signup() {
 
             {/* Bank & Tax Details */}
             <div>
-              <h3 className="text-lg font-semibold text-foreground mb-3">Bank & Tax Details</h3>
+              <h3 className="text-lg font-semibold text-foreground mb-3">
+                Bank & Tax Details
+              </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="bankName">Bank Name</Label>
@@ -205,7 +259,7 @@ export default function Signup() {
                     id="bankName"
                     placeholder="HDFC Bank"
                     value={formData.bankName}
-                    onChange={(e) => updateField('bankName', e.target.value)}
+                    onChange={(e) => updateField("bankName", e.target.value)}
                     required
                   />
                 </div>
@@ -215,7 +269,9 @@ export default function Signup() {
                     id="accountNumber"
                     placeholder="1234567890"
                     value={formData.accountNumber}
-                    onChange={(e) => updateField('accountNumber', e.target.value)}
+                    onChange={(e) =>
+                      updateField("accountNumber", e.target.value)
+                    }
                     required
                   />
                 </div>
@@ -225,7 +281,9 @@ export default function Signup() {
                     id="accountHolderName"
                     placeholder="John Doe"
                     value={formData.accountHolderName}
-                    onChange={(e) => updateField('accountHolderName', e.target.value)}
+                    onChange={(e) =>
+                      updateField("accountHolderName", e.target.value)
+                    }
                     required
                   />
                 </div>
@@ -235,7 +293,7 @@ export default function Signup() {
                     id="ifscCode"
                     placeholder="HDFC0001234"
                     value={formData.ifscCode}
-                    onChange={(e) => updateField('ifscCode', e.target.value)}
+                    onChange={(e) => updateField("ifscCode", e.target.value)}
                     required
                   />
                 </div>
@@ -245,7 +303,7 @@ export default function Signup() {
                     id="gstNumber"
                     placeholder="22AAAAA0000A1Z5"
                     value={formData.gstNumber}
-                    onChange={(e) => updateField('gstNumber', e.target.value)}
+                    onChange={(e) => updateField("gstNumber", e.target.value)}
                     required
                   />
                 </div>
@@ -258,8 +316,11 @@ export default function Signup() {
               Register as Partner
             </Button>
             <p className="text-sm text-muted-foreground text-center">
-              Already a partner?{' '}
-              <Link to="/login" className="text-primary hover:underline font-medium">
+              Already a partner?{" "}
+              <Link
+                to="/login"
+                className="text-primary hover:underline font-medium"
+              >
                 Sign in
               </Link>
             </p>

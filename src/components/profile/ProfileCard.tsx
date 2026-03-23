@@ -1,22 +1,29 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Briefcase, Building2, MapPin, Check } from 'lucide-react';
-import { format } from 'date-fns';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
+import {
+  Briefcase,
+  Building2,
+  MapPin,
+  Check,
+  Percent,
+  Clock,
+} from "lucide-react";
+import { format } from "date-fns";
+import type { Partner } from "@/types/api";
 
 const agencyTypes = [
-  { value: 'shopify_website_developer', label: 'Shopify Website Developer' },
-  { value: 'cro', label: 'CROs' },
-  { value: 'marketing_and_ads', label: 'Marketing and Ads' },
+  { value: "SHOPIFY_WEBSITE_DEVELOPER", label: "Shopify Website Developer" },
+  { value: "CROS", label: "CROs" },
+  { value: "MARKETING_AND_ADS", label: "Marketing and Ads" },
 ] as const;
 
 interface ProfileCardProps {
-  partner: {
-    name: string;
-    email: string;
-    agency_type?: string;
-    total_brands?: number;
-    hq_location?: string | null;
-    created_at?: string;
-  };
+  partner: Partner;
 }
 
 export function ProfileCard({ partner }: ProfileCardProps) {
@@ -26,7 +33,7 @@ export function ProfileCard({ partner }: ProfileCardProps) {
         <div className="flex items-center gap-4">
           <div className="h-16 w-16 rounded-full gradient-primary flex items-center justify-center">
             <span className="text-2xl font-bold text-primary-foreground">
-              {partner.name.charAt(0).toUpperCase()}
+              {partner.name?.charAt(0).toUpperCase() || "P"}
             </span>
           </div>
           <div>
@@ -41,24 +48,47 @@ export function ProfileCard({ partner }: ProfileCardProps) {
             <Briefcase className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">Agency Type:</span>
             <span className="font-medium">
-              {agencyTypes.find(t => t.value === partner.agency_type)?.label || 'N/A'}
+              {agencyTypes.find((t) => t.value === partner.agency_type)
+                ?.label || "N/A"}
             </span>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <Building2 className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">Brands:</span>
-            <span className="font-medium">{partner.total_brands ?? 'N/A'}</span>
+            <span className="font-medium">
+              {partner.number_of_brands ?? "N/A"}
+            </span>
           </div>
           <div className="flex items-center gap-2 text-sm">
-            <MapPin className="h-4 w-4 text-muted-foreground" />
-            <span className="text-muted-foreground">HQ Location:</span>
-            <span className="font-medium">{partner.hq_location || 'Not set'}</span>
+            <Percent className="h-4 w-4 text-muted-foreground" />
+            <span className="text-muted-foreground">Commission Type:</span>
+            <span className="font-medium">
+              {partner.partner_percentage_calculator === "DYNAMIC"
+                ? "Dynamic"
+                : "Percentage"}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <Percent className="h-4 w-4 text-muted-foreground" />
+            <span className="text-muted-foreground">Revenue Share:</span>
+            <span className="font-medium">
+              {partner.revenue_share_percentage ?? 0}%
+            </span>
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <Clock className="h-4 w-4 text-muted-foreground" />
+            <span className="text-muted-foreground">Revenue Months:</span>
+            <span className="font-medium">
+              {partner.revenue_sharing_months || 0} Months
+            </span>
           </div>
           <div className="flex items-center gap-2 text-sm">
             <Check className="h-4 w-4 text-muted-foreground" />
             <span className="text-muted-foreground">Member since:</span>
             <span className="font-medium">
-              {partner.created_at ? format(new Date(partner.created_at), 'MMMM dd, yyyy') : 'N/A'}
+              {partner.created_at
+                ? format(new Date(partner.created_at), "MMMM dd, yyyy")
+                : "N/A"}
             </span>
           </div>
         </div>

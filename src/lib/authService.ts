@@ -1,159 +1,208 @@
-import { apiClient } from './apiClient';
+import { apiClient } from "./apiClient";
+import type {
+  RegisterPartnerPayload,
+  LoginResponse,
+  OtpVerifyResponse,
+  CreateMerchantReferralPayload,
+  GetInvoicesResponse,
+  PartnerPayout,
+  MerchantPayoutDetail,
+  InvoiceItem,
+  PartneredMerchantsResponse,
+  FetchInvoicesResponse,
+  ReferredMerchantsResponse,
+  RegisterPartnerResponse,
+  GetPartnerProfileResponse,
+  UpdatePartnerProfilePayload,
+  Partner,
+} from "@/types/api";
 
-interface RegisterPartnerPayload {
-  name: string;
-  email: string;
-  phone_number: string;
-  business_details: {
-    city: string;
-    state: string;
-    country: string;
-    bankName: string;
-    ifscCode: string;
-    gstNumber: string;
-    postalCode: string;
-    addressLine1: string;
-    addressLine2: string;
-    accountNumber: string;
-    accountHolderName: string;
-  };
-  external_partner_id: string | null;
-  revenue_share_percentage: number;
-  revenue_sharing_months: number;
-}
-
-interface LoginResponse {
-  success: boolean;
-  data: {
-    context_id: string;
-    [key: string]: unknown;
-  };
-}
-
-interface OtpVerifyResponse {
-  success: boolean;
-  data: {
-    access_token: string;
-    token_type: string;
-    access_token_expires_at: number;
-    refresh_token: string;
-  };
-}
-
-interface CreateMerchantReferralPayload {
-  partner_id: string;
-  shop_name: string;
-  email: string;
-  first_name: string;
-  last_name: string;
-  role: string;
-  monthly_order_value_band: string;
-  shop_domain: string;
-}
-
-export interface InvoiceItem {
-  status: string;
-  id: string;
-  invoice_number: string | null;
-  due_date: number | null;
-  created_date: number | null;
-  last_reminder_date: number | null;
-  amount: number;
-  actual_paid: number;
-  credits_amount: number;
-}
-
-export interface MerchantPayoutDetail {
-  merchant_id: string;
-  merchant_name: string;
-  invoiced_sum: number;
-  credit_note_sum: number | null;
-  contribution: number | null;
-  payment_start_date: number;
-  payment_end_date: number;
-  invoices_considered: InvoiceItem[];
-  credit_notes_considered: unknown | null;
-}
-
-export interface PartnerPayout {
-  payout_id: string;
-  partner_id: string;
-  amount: number;
-  quarter: string;
-  year: number;
-  revenue_share_percentage: number;
-  status: string;
-  merchant_payout_details: MerchantPayoutDetail[];
-}
-
-export interface GetInvoicesResponse {
-  success: boolean;
-  data: {
-    partner_payout_response: Record<string, PartnerPayout[]>;
-    total_revenue: number;
-    total_payout: number;
-    paid_amount: number;
-    pending_amount: number;
-  };
-}
+export type { PartnerPayout, MerchantPayoutDetail, InvoiceItem };
 
 export async function registerPartner(payload: RegisterPartnerPayload) {
-  return apiClient('/flo-settlement/api/v1/partners/register-partner', {
-    method: 'POST',
-    headers: {
-      'requester-id': '305480d0-e790-4417-a0ac-d193a095bd8a',
+  return apiClient<RegisterPartnerResponse>(
+    "/flo-settlement/api/v1/partners/register-partner",
+    {
+      method: "POST",
+      body: payload,
     },
-    body: payload,
-  });
+  );
 }
 
 export async function loginPartner(email: string, password: string) {
-  return apiClient<LoginResponse>('/heimdall/api/v2/partner/login', {
-    method: 'POST',
+  return apiClient<LoginResponse>("/heimdall/api/v2/partner/login", {
+    method: "POST",
     body: { email, password },
   });
 }
 
 export async function verifyOtp(contextId: string, otp: string) {
-  return apiClient<OtpVerifyResponse>('/heimdall/api/v1/otp/verify', {
-    method: 'POST',
+  return apiClient<OtpVerifyResponse>("/heimdall/api/v1/otp/verify", {
+    method: "POST",
     body: { context_id: contextId, otp },
   });
 }
 
-export async function createMerchantReferral(payload: CreateMerchantReferralPayload) {
-  return apiClient('/flo-settlement/api/v2/partner-dashboard/create-merchant-referral', {
-    method: 'POST',
-    headers: {
-      'requester-id': '305480d0-e790-4417-a0ac-d193a095bd8a',
+export async function getPartnerProfile(partnerId: string) {
+  return apiClient<GetPartnerProfileResponse>(
+    `/flo-settlement/api/v2/partner-dashboard/${partnerId}`,
+    {
+      headers: {
+        "requester-id": partnerId,
+      },
+      requiresAuth: true,
     },
-    body: payload,
+  );
+}
+
+export async function getMyProfile() {
+  return apiClient<GetPartnerProfileResponse>(
+    "/flo-settlement/api/v2/partner-dashboard/profile",
+    {
+      requiresAuth: true,
+    },
+  );
+}
+
+export async function findPartnerByEmail(email: string) {
+  return apiClient<{ success: boolean; data: Partner[] }>(
+    `/flo-settlement/api/v2/partner-dashboard?email=${email}`,
+    {
+      requiresAuth: true,
+    },
+  );
+}
+
+export async function updatePartnerProfile(
+  partnerId: string,
+  payload: UpdatePartnerProfilePayload,
+): Promise<{ success: boolean; message?: string; data?: Partner }> {
+  return apiClient<{ success: boolean; message?: string; data?: Partner }>(
+    `/flo-settlement/api/v2/partner-dashboard/${partnerId}`,
+    {
+      method: "PUT",
+      headers: {
+        "requester-id": partnerId,
+      },
+      body: payload,
+      requiresAuth: true,
+    },
+  );
+}
+
+export async function getReferredMerchants(partnerId: string) {
+  return apiClient<ReferredMerchantsResponse>(
+    "/flo-settlement/api/v2/partner-dashboard/referred-merchants",
+    {
+      headers: {
+        "requester-id": partnerId,
+      },
+      requiresAuth: true,
+    },
+  );
+}
+
+export async function createMerchantReferral(
+  partnerId: string,
+  payload: CreateMerchantReferralPayload,
+) {
+  return apiClient(
+    "/flo-settlement/api/v2/partner-dashboard/create-merchant-referral",
+    {
+      method: "POST",
+      headers: {
+        "requester-id": partnerId,
+      },
+      body: {
+        ...payload,
+        partner_id: partnerId,
+      },
+      requiresAuth: true,
+    },
+  );
+}
+
+export async function getInvoices(merchantId: string, partnerId: string) {
+  return apiClient<GetInvoicesResponse>(
+    `/flo-settlement/api/v2/partner-dashboard/${merchantId}/get-invoices`,
+    {
+      headers: {
+        "requester-id": partnerId,
+      },
+      requiresAuth: true,
+    },
+  );
+}
+
+export async function getPartneredMerchants(partnerId: string) {
+  return apiClient<PartneredMerchantsResponse>(
+    `/flo-settlement/api/v2/partner-dashboard/${partnerId}/partnered-merchants`,
+    {
+      headers: {
+        "requester-id": partnerId,
+      },
+      requiresAuth: true,
+    },
+  );
+}
+
+export async function fetchPartnerInvoices(params: {
+  quarter?: string;
+  year?: number;
+  active?: boolean;
+  partnerId: string;
+}) {
+  const queryParams = new URLSearchParams();
+  if (params.quarter) queryParams.append("quarter", params.quarter);
+  if (params.year) queryParams.append("year", params.year.toString());
+  if (params.active !== undefined)
+    queryParams.append("active", params.active.toString());
+
+  return apiClient<FetchInvoicesResponse>(
+    `/flo-settlement/api/v2/partner-dashboard/fetch-invoices?${queryParams.toString()}`,
+    {
+      headers: {
+        "requester-id": params.partnerId,
+      },
+      requiresAuth: true,
+    },
+  );
+}
+
+export async function uploadInvoice(
+  file: File,
+  year: string,
+  quarter: string,
+  partnerId: string,
+): Promise<{ success: boolean; message?: string }> {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("year", year);
+  formData.append("quarter", quarter);
+  formData.append("partner_id", partnerId);
+
+  return apiClient("/flo-settlement/api/v2/partner-dashboard/upload-invoices", {
+    method: "POST",
+    headers: {
+      "requester-id": partnerId,
+    },
+    body: formData,
     requiresAuth: true,
   });
 }
 
-export async function getInvoices(partnerId: string) {
-  return apiClient<GetInvoicesResponse>(
-    `/flo-settlement/api/v2/partner-dashboard/${partnerId}/get-invoices`,
+export async function deleteInvoice(
+  invoiceId: string,
+  partnerId: string,
+): Promise<{ success: boolean; message?: string }> {
+  return apiClient(
+    `/flo-settlement/api/v2/partner-dashboard/${invoiceId}/delete-invoice`,
     {
+      method: "DELETE",
       headers: {
-        'requester-id': '305480d0-e790-4417-a0ac-d193a095bd8a',
+        "requester-id": partnerId,
       },
       requiresAuth: true,
-    }
-  );
-}
-
-export async function getMerchantInvoices(partnerIds: string[], merchantIds: string[]) {
-  return apiClient<GetInvoicesResponse>(
-    '/flo-settlement/api/v2/partner-dashboard/get-merchant-invoices',
-    {
-      method: 'POST',
-      headers: {
-        'requester-id': '305480d0-e790-4417-a0ac-d193a095bd8a',
-      },
-      body: { partner_ids: partnerIds, merchant_ids: merchantIds },
-      requiresAuth: true,
-    }
+    },
   );
 }
